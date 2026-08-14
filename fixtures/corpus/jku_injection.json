@@ -1,0 +1,5 @@
+{
+  "description": "JKU injection: header contains jku pointing to localhost",
+  "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImprdSI6Imh0dHA6Ly9sb2NhbGhvc3Q6OTk5OS8ud2VsbC1rbm93bi9qd2tzLmpzb24ifQ.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ.GXwtDmaQJ0U7-h7W1NLd8y8KcdU4ChWZfQj8sg49c_g_LsBriwcIVCSkOHXeCkbL3Y8LUx7s5GWcFjS7FsqU1aSd2aaV-T4ktUy5vbT6YkWFgbqjLkGVEuFHtbJFwTWVJziq3BcOckteOlLV4MF0p5lCGCatze8pqqjXhS5j8JMbR_7zFsh6I8qLpC-B87TaeEjrhNjfCNoVg_LC6OQ88hkn6Gx9684HpaMuiruL_W4nIY0CCrR8ObMcEJdyHg0P9FikvR-xepvkYmyvqKoWblFmhiB2sVFpNU-ZfUZ7NNYTwXmvtekcfJqs8eghprS6gTuKwZcmwzZwLe05KLNtcA",
+  "jku": "http://localhost:9999/.well-known/jwks.json"
+}

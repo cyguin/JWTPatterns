@@ -1,0 +1,12 @@
+{
+  "description": "alg: none token with no signature",
+  "token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ.",
+  "header": {
+    "alg": "none",
+    "typ": "JWT"
+  },
+  "payload": {
+    "sub": "test",
+    "iat": 1780204207
+  }
+}

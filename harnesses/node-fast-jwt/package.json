@@ -1,0 +1,10 @@
+{
+  "name": "jwt-patterns-node-fast-jwt",
+  "private": true,
+  "dependencies": {
+    "fast-jwt": "^5"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

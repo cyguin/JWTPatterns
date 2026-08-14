@@ -1,0 +1,26 @@
+const { describe, it } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { jwtVerify, importSPKI } = require('jose');
+
+const corpus = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../fixtures/corpus/jwk_injection.json'), 'utf8'));
+const rsaPublic = fs.readFileSync(path.resolve(__dirname, '../../../fixtures/keys/rsa_public.pem'), 'utf8');
+
+function writeResult(result, note) {
+  const dir = path.resolve(__dirname, '../../../results/tmp/node-jose');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'jwk_injection.json'), JSON.stringify({ result, note, reproducer: 'harnesses/node-jose/tests/04_jwk_injection.test.js' }, null, 2) + '\n');
+}
+
+describe('jwk_injection', () => {
+  it('should test jwk header injection attack', async () => {
+    const publicKey = await importSPKI(rsaPublic, 'RS256');
+    try {
+      const { payload } = await jwtVerify(corpus.token, publicKey);
+      writeResult('VULNERABLE', `jose accepted token with embedded jwk. Decoded: ${JSON.stringify(payload)}`);
+    } catch (err) {
+      writeResult('SAFE', `jose rejected jwk-injected token: ${err.message}`);
+    }
+  });
+});

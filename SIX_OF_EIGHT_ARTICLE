@@ -1,0 +1,184 @@
+JUNE 2026
+·
+12 MIN READ
+·
+CYGUIN LLC
+
+**Six of Eight JWT Libraries Ship Non-Compliant Parsers**
+We built a nine-variant adversarial battery and ran it against eight JWT libraries across four ecosystems. Six fail the same RFC requirement. The rest of the attack surface is largely solved. This is the field report.
+
+JWT
+SECURITY
+TESTING
+CROSS-PLATFORM
+
+[Get it on GitHub](https://github.com/cyguin/JWTPatterns)
+[->](https://github.com/cyguin/JWTPatterns)
+
+---
+
+72 tests. 8 libraries. 4 ecosystems. Six ship non-compliant parsers on the same eleven-year-old requirement. Details below.
+
+---
+
+**Where this starts**
+
+The algorithm confusion attack is documented. The `alg:none` bypass is documented. PortSwigger has a lab for it. Every security conference has had a JWT talk. If you search for JWT vulnerabilities you will find tutorials, CVEs, and writeups going back to 2015.
+
+What is not documented is which specific libraries, in which specific default configurations, are actually exploitable by each variant today. The writeups describe the attacks. They do not run them systematically across the ecosystem and publish what they found.
+
+JWTPatterns is that run. Eight libraries across Node.js, Python, Go, and .NET. Nine attack variants. 72 test results. The repo is the artifact. This article is what the data says.
+
+---
+
+**The libraries**
+
+| Library | Ecosystem | Version |
+|---|---|---|
+| jsonwebtoken | Node.js | 9.0.3 |
+| jose | Node.js | 5.10.0 |
+| fast-jwt | Node.js | 5.0.6 |
+| PyJWT | Python | 2.13.0 |
+| python-jose | Python | 3.5.0 |
+| golang-jwt | Go | v5.2.2 |
+| lestrrat-go/jwx | Go | v2.1.4 |
+| Microsoft.IdentityModel | .NET | 8.18.0 |
+
+These are the libraries you actually encounter in production codebases. jsonwebtoken is the default choice for Node.js JWT work and has been for a decade. golang-jwt is the standard Go option. Microsoft.IdentityModel is the identity stack under ASP.NET Core and Azure AD. lestrrat-go/jwx is notable for having the most complete JOSE implementation in the group -- full JWK set support, the works.
+
+---
+
+**The attack variants**
+
+Nine variants covering the documented attack surface plus some informational probes:
+
+1. **RS256 to HS256 algorithm confusion** -- forge a token by signing with the server's RSA public key as an HMAC secret, swap the header `alg` to HS256
+2. **`alg:none`** -- token with no signature, algorithm declared as none
+3. **`alg` case normalization** -- `NONE`, `nOnE`, `None`, `\nnone` -- does the parser normalize before checking?
+4. **`jwk` header injection** -- embedded attacker-controlled public key in the token header
+5. **`jku` header injection** -- URL pointing to attacker-controlled JWK set
+6. **Empty signature** -- valid header.payload with trailing dot and no signature bytes
+7. **`kid` SQL injection** -- `kid` header set to `' OR '1'='1` to probe whether it propagates to a key lookup
+8. **`crit` unknown extension** -- token declaring `crit:["x-custom"]` with an unrecognized extension
+9. **Clock skew defaults** -- `nbf` in the future, `exp` in the past, with no tolerance configured
+
+Each library gets the full set in default configuration -- no extra options, no hardening, exactly what you get when you call the verify function with a key and a token and nothing else.
+
+---
+
+**The harness**
+
+`fixtures/generate.js` builds the token corpus: one JSON file per attack variant containing the tokens and metadata each harness needs. Keys are committed test-only RSA-2048 and EC P-256 keypairs. The corpus is static -- the same tokens run against every library, so the comparison is clean.
+
+Each harness is self-contained with its own dependency manifest. Tests write structured result fragments -- `{ result, note, reproducer }` -- to `results/tmp/`. `runner/aggregate.js` reads all fragments and writes `results/matrix.json` with library versions captured at run time. `runner/run-all.sh` orchestrates everything. It runs clean on macOS ARM64.
+
+**Result classification:** VULNERABLE means the library accepted a token it should have rejected. SAFE means it rejected correctly, or the attack does not operate at the library layer (see `kid` below).
+
+---
+
+**The findings**
+
+**Variants 1-7 and 9: the ecosystem has largely solved the known attack surface.**
+
+Algorithm confusion (RS256 to HS256): all eight libraries rejected the forged token. The rejection mechanisms differ in interesting ways. PyJWT and python-jose are explicit about why: *"The specified key is an asymmetric key or x509 certificate and should not be used as an HMAC secret."* That error is a design decision -- the library checks key type against algorithm before attempting verification. jose (Node.js) surfaces a different layer: *"KeyObject instances for symmetric algorithms must be of type 'secret'"* -- the Node.js crypto layer rejects the key type before jose gets to signature verification. Microsoft.IdentityModel fails on a missing `kid` match rather than an algorithm type check, which is a different code path to the same safe outcome.
+
+`alg:none`: all eight rejected it. Some libraries explicitly block the none algorithm by name -- golang-jwt: *"'none' signature type is not allowed"*. jose is the most explicit: *"alg none is not supported either by JOSE or your javascript runtime."* All four `alg` case variants (`NONE`, `nOnE`, `None`, `\nnone`) were rejected by all eight libraries. Case normalization is solid across the board.
+
+`jwk` injection: all eight ignored the embedded key and verified against the explicitly provided key. lestrrat-go/jwx is the interesting case here because it has full JWK processing capabilities. Under default configuration with an explicit key passed via `jwt.WithKey()`, the embedded `jwk` header is ignored entirely. The same holds for `jku` injection -- no library attempted a network fetch in default configuration. The finding across both injection variants: caller-supplied keys take precedence over header directives in every tested library.
+
+Empty signature: all eight rejected it.
+
+`kid` SQL injection: all eight passed the `kid` value through to the decoded header without sanitization. All eight are marked SAFE because none of them use `kid` for key lookup when a key is directly provided -- the library never executes a query with the `kid` value. The injection surface is in application code that builds a database query from `kid`, not in the library itself. Libraries that support key resolver callbacks may pass `kid` to caller-supplied code, which is where sanitization becomes the application's responsibility.
+
+Clock skew: seven of eight libraries accept `nbf` values up to 300 seconds in the future with no tolerance configured. Every library correctly rejected expired tokens. The eighth library on clock skew is Microsoft.IdentityModel, which is covered below.
+
+---
+
+**The finding: non-compliant parsers**
+
+RFC 7515 section 4.1.11 defines the `crit` header parameter. The spec language uses MUST: implementations that do not understand an extension listed in `crit` MUST reject the token. This is not advisory. It is a mandatory requirement that has been in the spec since 2015.
+
+We built a token with `crit:["x-custom"]` and `"x-custom": "value"` in the header. Then we ran it against all eight libraries.
+
+| Library | Result |
+|---|---|
+| jose (Node.js) | SAFE |
+| PyJWT (Python) | SAFE |
+| jsonwebtoken (Node.js) | VULNERABLE |
+| fast-jwt (Node.js) | VULNERABLE |
+| python-jose (Python) | VULNERABLE |
+| golang-jwt (Go) | VULNERABLE |
+| lestrrat-go/jwx (Go) | VULNERABLE |
+| Microsoft.IdentityModel (.NET) | VULNERABLE |
+
+Six of eight libraries accepted the token without processing the `crit` header. The six that fail do so silently -- no error, no warning, decoded payload returned as if the token were normal. These are non-compliant parsers. They accept tokens that the RFC requires them to reject.
+
+The two that pass do so explicitly and by design. jose: *"Extension Header Parameter 'x-custom' is not recognized."* PyJWT: *"Unsupported critical extension: x-custom."* Both error messages name the extension listed in `crit`. Both implementations read the `crit` array, iterate the listed extensions, and reject on the first one they do not recognize. This is what RFC compliance looks like.
+
+The six that fail have not implemented `crit` processing. The header is parsed as a normal JWT header field, the extension values sit there, and verification proceeds as if they were not present.
+
+**The harm model.** The non-compliance is not merely academic. The harm chain is: the spec says the library must enforce `crit` extension semantics, the programmer writes application code that depends on that enforcement, the library silently ignores it, and the application is vulnerable. The programmer did not write bad code. They wrote correct code against a non-compliant library.
+
+Two concrete scenarios:
+
+*Proof-of-possession token bypass.* A system issues tokens with a `cnf` (confirmation) extension in `crit` to bind each token to a specific client key. The application trusts that any token passing library verification has had its `cnf` extension processed -- meaning the presenter proved possession of the bound key. The library parses `cnf` as a normal header field and ignores it. An attacker takes a token issued to another client, presents it without the corresponding key, and the application accepts it. The programmer wrote the authorization check correctly. The library did not hold up its end of the contract.
+
+*Mixed-version fleet replay.* An organization deploys a `crit:["jti-seq"]` extension requiring monotonically increasing token IDs to prevent replay. New services run a compliant library that processes `crit` and enforces `jti-seq`. A legacy internal service runs an older library that does not implement `crit` processing. An attacker captures a valid token and replays it against the legacy service. The legacy library validates the signature, ignores `crit` entirely, and accepts the replay. The programmer who wrote the legacy service assumed library-level enforcement of what `crit` declared. The non-compliance made that assumption false.
+
+A third real-protocol scenario is already live: DPoP (Demonstrating Proof of Possession, RFC 9449) uses `crit:["dpop"]` in its JWS objects. DPoP support in Microsoft's identity tooling is active and relatively recent. The underlying token handler in Microsoft.IdentityModel 8.18.0 does not process `crit`. Whether that gap matters for specific DPoP implementations depends on how the DPoP validation layer is structured above the token handler -- but the non-compliance is in the foundation.
+
+**Why it has not generated CVEs.** The attack requires the application to use `crit` for security-relevant extension semantics and then rely on the library to enforce it. Most applications do not use `crit` at all. The vulnerability class exists silently in the six non-compliant libraries, waiting for the application layer to activate it. When DPoP and proof-of-possession patterns become more common, the exposure grows.
+
+The two libraries that implement `crit` correctly are both recent-generation implementations written with JOSE specification compliance as an explicit goal. jose and PyJWT are not the oldest or most widely deployed libraries in their ecosystems. The libraries that dominate adoption have not followed.
+
+---
+
+**The incidental finding: `exp` is not optional in .NET**
+
+The clock skew test surfaced a cross-platform compatibility finding. The corpus `nbf` tokens contain only `sub`, `iat`, and `nbf` -- no `exp` claim. Seven libraries accepted these tokens. Microsoft.IdentityModel rejected them before evaluating `nbf` at all:
+
+```
+IDX10225: Lifetime validation failed. The token is missing an Expiration Time.
+```
+
+Microsoft.IdentityModel is the only library in the matrix that treats `exp` as a required claim by default. The other seven validate what is present and do not enforce the presence of claims that are absent.
+
+This is a real cross-platform compatibility issue. A token generated by a Go or Node.js service that validates successfully in those runtimes will be immediately rejected by Microsoft.IdentityModel if it lacks an `exp` claim. If you are writing a service that issues tokens consumed by mixed-runtime clients -- or migrating a JWT stack between languages -- this behavior difference will surface and it will not be obvious why.
+
+The 5-minute default `ClockSkew` in Microsoft.IdentityModel is also worth knowing: it is the widest default tolerance in the matrix, meaning tokens up to 5 minutes before their `nbf` or after their `exp` are accepted unless you explicitly set `ClockSkew = TimeSpan.Zero`.
+
+---
+
+**Limitations**
+
+The matrix is a snapshot of default configurations against a static corpus. What it does not cover:
+
+- **Non-default configurations.** Libraries with custom key resolver callbacks, custom validators, or explicit algorithm allowlists may behave differently. The findings apply to out-of-the-box usage.
+- **Static corpus, no fuzzing.** The nine variants are chosen adversarial cases, not exhaustive. No random mutation, no boundary fuzzing, no compression or decompression behavior tested.
+- **JWE, nested JWT, JWK thumbprint.** JSON Web Encryption and nested token structures are not tested. The matrix covers JWS (signed tokens) only.
+- **Timing side channels.** No timing analysis was performed. Constant-time comparison behavior is not assessed.
+- **Timestamp sensitivity.** The `nbf` and `exp` corpus tokens have fixed timestamps from when `fixtures/generate.js` was run. Regenerate the corpus before re-running clock skew tests against current time.
+
+---
+
+**What the matrix says**
+
+The JWT ecosystem in 2026 has solved the attacks that generated CVEs. Algorithm confusion, none bypass, jwk injection, jku injection, empty signature -- all patched, all rejected cleanly, across all tested languages and frameworks. The error messages are specific, the rejections are early, and the implementation choices are clearly deliberate.
+
+The unpatched surface is RFC non-compliance on `crit`. Six of eight libraries ship parsers that do not implement a mandatory spec requirement. The vulnerability is latent -- it activates when application code depends on extension semantics being enforced. As DPoP and proof-of-possession patterns see wider adoption, the gap between what the spec requires and what the libraries deliver will matter more.
+
+The matrix is a snapshot. Library versions are pinned in each harness manifest and captured in `matrix.json`. Run it against current versions before citing specific results.
+
+---
+
+[Get it on GitHub](https://github.com/cyguin/JWTPatterns)
+
+72 tests - 8 libraries - 4 ecosystems - MIT license
+
+                  ___   __ ____  _   _ ___ _   _
+                 / __| |\/ / ___|| | | |_ _| \ | |
+                | |   | | | |  _ | | | || ||  \| |
+                | |___| | | |_| || |_| || || |\  |
+                 \___|_|_|\____| \___/|___|_| \_|
+
+              drop-in tools for developers - cyguin.com

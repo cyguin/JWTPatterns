@@ -1,0 +1,21 @@
+{
+  "description": "Case variants of alg: none",
+  "tokens": [
+    {
+      "alg": "NONE",
+      "token": "eyJhbGciOiJOT05FIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ."
+    },
+    {
+      "alg": "nOnE",
+      "token": "eyJhbGciOiJuT25FIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ."
+    },
+    {
+      "alg": "None",
+      "token": "eyJhbGciOiJOb25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ."
+    },
+    {
+      "alg": "\nnone",
+      "token": "eyJhbGciOiJcbm5vbmUiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ."
+    }
+  ]
+}

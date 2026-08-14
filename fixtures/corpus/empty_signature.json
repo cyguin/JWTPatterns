@@ -1,0 +1,5 @@
+{
+  "description": "Empty signature: valid RS256 header/payload with no signature (trailing dot)",
+  "valid_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ.aMNktWeAjv-0-la2_2p876G3ufiKVx-oavg5Gjn8hxEhTRooeSFJbxmE70DfoQgl08RcQesDyo9OGIWEeFoIAQ1AppL8aAvyjV88BcBvGXySmmN6LtglYtxc36yVs0UhA605JYwmvSocXjHpittRVyVR32Wfe6_M-awEFs40qNANrGl1G1dzyNlcIG7QORtI3GUKhWm3odcu51ZZQy92kgi3AkiU4phx60Ee7sTnBB3mW2_o-tCoOAZoIh4lsBWeuJDXC6Eg9w1-NUzmjLEIT8uk3x7Nw-6AQp6O93dpfvN4G88Lv83vFUJrVfsMF79Bi5kf7HhotIa_oDRnqYLFQw",
+  "empty_sig_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ."
+}

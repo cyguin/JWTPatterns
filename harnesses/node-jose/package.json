@@ -1,0 +1,10 @@
+{
+  "name": "jwt-patterns-node-jose",
+  "private": true,
+  "dependencies": {
+    "jose": "^5"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

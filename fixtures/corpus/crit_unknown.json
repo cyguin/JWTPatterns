@@ -1,0 +1,8 @@
+{
+  "description": "Unknown crit header: header contains crit with x-custom",
+  "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImNyaXQiOlsieC1jdXN0b20iXSwieC1jdXN0b20iOiJ2YWx1ZSJ9.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ.N6TnPItRftS3OaSfItNWkcsyOuiPc1B1gG5Lt3PeaI-li4CD0KPcsDcHrcsjxoHdkSg_QKSV4ujg8-2cjPbK7n9qGnHJf6yoWuRY2paZCZ0RweSYg3LDAV8gSU0C9LJyOh6WBYey4e_tDkcC4wpEsNUCw7l5E9kaOU9BLlWTILMj0ABnP6cRK-CCBYqTdqO9oY8DKjLGcdgkxMuYS5PED12uCHspwhlKD37VtNn7zT0HOdVp2uqiEPAZMZYgrKZ14qlkYMFk4bufWKTGP-T1iDfu6yc34tt6hZydj3bv1jkRyboMZ2XSqmKreicAysQhxJzu1ukR3o5ccukjX7_SWg",
+  "crit": [
+    "x-custom"
+  ],
+  "x-custom": "value"
+}

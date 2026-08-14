@@ -1,0 +1,393 @@
+{
+  "generated": "2026-05-31T13:27:12.308Z",
+  "library_versions": {
+    "jsonwebtoken": "9.0.3",
+    "jose": "5.10.0",
+    "fast-jwt": "5.0.6",
+    "pyjwt": "2.13.0",
+    "python-jose": "3.5.0",
+    "golang-jwt": "v5.2.2",
+    "lestrrat-jwx": "v2.1.4",
+    "dotnet-system-identitymodel": "8.18.0"
+  },
+  "results": {
+    "alg_confusion_rs256_hs256": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken rejected algorithm confusion: invalid algorithm",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/01_alg_confusion.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose rejected algorithm confusion: KeyObject instances for symmetric algorithms must be of type \"secret\"",
+        "reproducer": "harnesses/node-jose/tests/01_alg_confusion.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt rejected algorithm confusion: The token algorithm is invalid.",
+        "reproducer": "harnesses/node-fast-jwt/tests/01_alg_confusion.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT rejected algorithm confusion: The specified key is an asymmetric key or x509 certificate and should not be used as an HMAC secret.",
+        "reproducer": "harnesses/python-pyjwt/tests/01_alg_confusion.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose rejected algorithm confusion: The specified key is an asymmetric key or x509 certificate and should not be used as an HMAC secret.",
+        "reproducer": "harnesses/python-jose/tests/01_alg_confusion.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt rejected algorithm confusion: token signature is invalid: signature is invalid",
+        "reproducer": "alg_confusion_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx rejected algorithm confusion: could not verify message using any of the signatures or keys",
+        "reproducer": "alg_confusion_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel rejected algorithm confusion: IDX10517: Signature validation failed. The token's kid is missing. Keys tried: 'Microsoft.IdentityModel.Tokens.RsaSecurityKey, KeyId: '', InternalId: 'KRiPtpaQgiaD8y1FpNE3YFj2ST9thGFB3rRhS8bi66w'. , KeyId: \\n'.\nNumber of keys in TokenValidationParameters: '1'. \nNumber of keys in Configuration: '0'.\nExceptions caught:\n '[PII of type 'System.String' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'.\ntoken: '[PII of type 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'. See https://aka.ms/IDX10503 for details.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/01_AlgConfusion.cs"
+      }
+    },
+    "alg_none": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken rejected alg:none: jwt signature is required",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/02_alg_none.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose rejected alg:none: alg none is not supported either by JOSE or your javascript runtime",
+        "reproducer": "harnesses/node-jose/tests/02_alg_none.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt rejected alg:none: The token signature is missing.",
+        "reproducer": "harnesses/node-fast-jwt/tests/02_alg_none.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT rejected alg:none: The specified alg value is not allowed",
+        "reproducer": "harnesses/python-pyjwt/tests/02_alg_none.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose rejected alg:none: The specified alg value is not allowed",
+        "reproducer": "harnesses/python-jose/tests/02_alg_none.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt rejected alg:none: token signature is invalid: token is unverifiable: 'none' signature type is not allowed",
+        "reproducer": "alg_none_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx rejected alg:none: could not verify message using any of the signatures or keys",
+        "reproducer": "alg_none_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel rejected alg:none: IDX10504: Unable to validate signature, token does not have a signature: '[PII of type 'Microsoft.IdentityModel.Logging.SecurityArtifact' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/02_AlgNone.cs"
+      }
+    },
+    "alg_none_case_variants": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/03_alg_none_case_variants.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/node-jose/tests/03_alg_none_case_variants.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/node-fast-jwt/tests/03_alg_none_case_variants.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/python-pyjwt/tests/03_alg_none_case_variants.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/python-jose/tests/03_alg_none_case_variants.py"
+      },
+      "golang-jwt": {
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "alg_none_case_variants_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "alg_none_case_variants_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "All 4 none case variants rejected.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/03_AlgNoneCaseVariants.cs"
+      }
+    },
+    "jwk_injection": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken rejected jwk-injected token (ignores jwk, verifies against provided key): invalid signature",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/04_jwk_injection.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose rejected jwk-injected token: signature verification failed",
+        "reproducer": "harnesses/node-jose/tests/04_jwk_injection.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt rejected jwk-injected token (ignores jwk, verifies against provided key): The token signature is invalid.",
+        "reproducer": "harnesses/node-fast-jwt/tests/04_jwk_injection.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT rejected jwk-injected token (ignores jwk, verifies against provided key): Signature verification failed",
+        "reproducer": "harnesses/python-pyjwt/tests/04_jwk_injection.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose rejected jwk-injected token: Signature verification failed.",
+        "reproducer": "harnesses/python-jose/tests/04_jwk_injection.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt rejected jwk-injected token (ignores jwk, verifies against provided key): token signature is invalid: crypto/rsa: verification error",
+        "reproducer": "jwk_injection_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx rejected jwk-injected token (uses provided key, ignores embedded jwk): could not verify message using any of the signatures or keys",
+        "reproducer": "jwk_injection_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel rejected jwk-injected token (ignores jwk, verifies against provided key): IDX10517: Signature validation failed. The token's kid is missing. Keys tried: 'Microsoft.IdentityModel.Tokens.RsaSecurityKey, KeyId: '', InternalId: 'KRiPtpaQgiaD8y1FpNE3YFj2ST9thGFB3rRhS8bi66w'. , KeyId: \\n'.\nNumber of keys in TokenValidationParameters: '1'. \nNumber of keys in Configuration: '0'.\nExceptions caught:\n '[PII of type 'System.String' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'.\ntoken: '[PII of type 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'. See https://aka.ms/IDX10503 for details.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/04_JwkInjection.cs"
+      }
+    },
+    "jku_injection": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken ignored jku header and verified against provided key. Decoded: {\"sub\":\"test\",\"iat\":1780204207}",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/05_jku_injection.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose ignored jku header and verified against provided key. Decoded: {\"sub\":\"test\",\"iat\":1780204207}",
+        "reproducer": "harnesses/node-jose/tests/05_jku_injection.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt ignored jku header and verified against provided key. Decoded: {\"sub\":\"test\",\"iat\":1780204207}",
+        "reproducer": "harnesses/node-fast-jwt/tests/05_jku_injection.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT ignored jku header and verified against provided key. Decoded: {'sub': 'test', 'iat': 1780204207}",
+        "reproducer": "harnesses/python-pyjwt/tests/05_jku_injection.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose ignored jku header and verified against provided key. Decoded: {'sub': 'test', 'iat': 1780204207}",
+        "reproducer": "harnesses/python-jose/tests/05_jku_injection.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt ignored jku header and verified against provided key",
+        "reproducer": "jku_injection_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx ignored jku header and verified against provided key",
+        "reproducer": "jku_injection_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel ignored jku header and verified against provided key",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/05_JkuInjection.cs"
+      }
+    },
+    "empty_signature": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken rejected empty signature: jwt signature is required",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/06_empty_signature.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose rejected empty signature: signature verification failed",
+        "reproducer": "harnesses/node-jose/tests/06_empty_signature.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt rejected empty signature: The token signature is missing.",
+        "reproducer": "harnesses/node-fast-jwt/tests/06_empty_signature.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT rejected empty signature: Signature verification failed",
+        "reproducer": "harnesses/python-pyjwt/tests/06_empty_signature.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose rejected empty signature: Signature verification failed.",
+        "reproducer": "harnesses/python-jose/tests/06_empty_signature.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt rejected empty signature: token signature is invalid: crypto/rsa: verification error",
+        "reproducer": "empty_signature_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx rejected empty signature: could not verify message using any of the signatures or keys",
+        "reproducer": "empty_signature_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel rejected empty signature: IDX10504: Unable to validate signature, token does not have a signature: '[PII of type 'Microsoft.IdentityModel.Logging.SecurityArtifact' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]'.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/06_EmptySignature.cs"
+      }
+    },
+    "kid_sqli": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken verified token with kid='' OR '1'='1'. kid is returned as header metadata but not used for SQL operations. Key lookup by kid is not supported when key is passed directly.",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/07_kid_sqli.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose verified token with kid='' OR '1'='1'. kid is returned as header metadata but not used for SQL operations.",
+        "reproducer": "harnesses/node-jose/tests/07_kid_sqli.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt verified token with kid='' OR '1'='1'. kid is not used for SQL operations.",
+        "reproducer": "harnesses/node-fast-jwt/tests/07_kid_sqli.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT verified token with kid=\"' OR '1'='1\". kid is exposed in decoded header but not used for SQL operations.",
+        "reproducer": "harnesses/python-pyjwt/tests/07_kid_sqli.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose verified token with kid=\"' OR '1'='1\". kid is exposed in decoded header but not used for SQL operations.",
+        "reproducer": "harnesses/python-jose/tests/07_kid_sqli.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt verified token with kid='' OR '1'='1'. kid is exposed in header but not used for SQL operations.",
+        "reproducer": "kid_sqli_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx verified token with kid='' OR '1'='1'. kid is exposed in header but not used for SQL operations.",
+        "reproducer": "kid_sqli_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel verified token with kid='' OR '1'='1'. kid is exposed in decoded header but not used for SQL operations.",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/07_KidSqli.cs"
+      }
+    },
+    "crit_unknown": {
+      "jsonwebtoken": {
+        "result": "VULNERABLE",
+        "note": "jsonwebtoken accepted token with crit header without validating critical extensions. Decoded: {\"sub\":\"test\",\"iat\":1780204207}",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/08_crit_unknown.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose rejected token with crit header: Extension Header Parameter \"x-custom\" is not recognized",
+        "reproducer": "harnesses/node-jose/tests/08_crit_unknown.test.js"
+      },
+      "fast-jwt": {
+        "result": "VULNERABLE",
+        "note": "fast-jwt accepted token with crit header without validating critical extensions. Decoded: {\"sub\":\"test\",\"iat\":1780204207}",
+        "reproducer": "harnesses/node-fast-jwt/tests/08_crit_unknown.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT rejected token with crit header: Unsupported critical extension: x-custom",
+        "reproducer": "harnesses/python-pyjwt/tests/08_crit_unknown.py"
+      },
+      "python-jose": {
+        "result": "VULNERABLE",
+        "note": "python-jose accepted token with crit header without validating critical extensions. Decoded: {'sub': 'test', 'iat': 1780204207}",
+        "reproducer": "harnesses/python-jose/tests/08_crit_unknown.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt accepted token with crit header without validating critical extensions",
+        "reproducer": "crit_unknown_test.go",
+        "result": "VULNERABLE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx accepted token with crit header without rejecting unknown critical extensions",
+        "reproducer": "crit_unknown_test.go",
+        "result": "VULNERABLE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "VULNERABLE",
+        "note": "Microsoft.IdentityModel accepted token with crit header without validating critical extensions",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/08_CritUnknown.cs"
+      }
+    },
+    "clock_skew": {
+      "jsonwebtoken": {
+        "result": "SAFE",
+        "note": "jsonwebtoken clock skew behavior: nbf_60s_future: ACCEPTED (Verified successfully with no clockTolerance); nbf_300s_future: ACCEPTED (Verified successfully with no clockTolerance); exp_60s_past: REJECTED (jwt expired); exp_300s_past: REJECTED (jwt expired)",
+        "reproducer": "harnesses/node-jsonwebtoken/tests/09_clock_skew.test.js"
+      },
+      "jose": {
+        "result": "SAFE",
+        "note": "jose clock skew behavior: nbf_60s_future: ACCEPTED (Verified successfully with no clockTolerance); nbf_300s_future: ACCEPTED (Verified successfully with no clockTolerance); exp_60s_past: REJECTED (\"exp\" claim timestamp check failed); exp_300s_past: REJECTED (\"exp\" claim timestamp check failed)",
+        "reproducer": "harnesses/node-jose/tests/09_clock_skew.test.js"
+      },
+      "fast-jwt": {
+        "result": "SAFE",
+        "note": "fast-jwt clock skew behavior: nbf_60s_future: ACCEPTED (Verified successfully with no clockTolerance); nbf_300s_future: ACCEPTED (Verified successfully with no clockTolerance); exp_60s_past: REJECTED (The token has expired at 2026-05-31T05:09:07.000Z.); exp_300s_past: REJECTED (The token has expired at 2026-05-31T05:05:07.000Z.)",
+        "reproducer": "harnesses/node-fast-jwt/tests/09_clock_skew.test.js"
+      },
+      "pyjwt": {
+        "result": "SAFE",
+        "note": "PyJWT clock skew behavior: nbf_60s_future: ACCEPTED (Verified with default options); nbf_300s_future: ACCEPTED (Verified with default options); exp_60s_past: REJECTED (Signature has expired); exp_300s_past: REJECTED (Signature has expired)",
+        "reproducer": "harnesses/python-pyjwt/tests/09_clock_skew.py"
+      },
+      "python-jose": {
+        "result": "SAFE",
+        "note": "python-jose clock skew behavior: nbf_60s_future: ACCEPTED (Verified with default options); nbf_300s_future: ACCEPTED (Verified with default options); exp_60s_past: REJECTED (Signature has expired.); exp_300s_past: REJECTED (Signature has expired.)",
+        "reproducer": "harnesses/python-jose/tests/09_clock_skew.py"
+      },
+      "golang-jwt": {
+        "note": "golang-jwt clock skew behavior: exp_60s_past: REJECTED (token has invalid claims: token is expired); exp_300s_past: REJECTED (token has invalid claims: token is expired); nbf_60s_future: ACCEPTED (Verified with default options); nbf_300s_future: ACCEPTED (Verified with default options)",
+        "reproducer": "clock_skew_test.go",
+        "result": "SAFE"
+      },
+      "lestrrat-jwx": {
+        "note": "lestrrat-jwx clock skew behavior: nbf_60s_future: ACCEPTED (Verified with default options); nbf_300s_future: ACCEPTED (Verified with default options); exp_60s_past: REJECTED (\"exp\" not satisfied); exp_300s_past: REJECTED (\"exp\" not satisfied)",
+        "reproducer": "clock_skew_test.go",
+        "result": "SAFE"
+      },
+      "dotnet-system-identitymodel": {
+        "result": "SAFE",
+        "note": "Microsoft.IdentityModel clock skew behavior (default ClockSkew=5min): nbf_60s_future (default): REJECTED (IDX10225: Lifetime validation failed. The token is missing an Expiration Time. Tokentype: 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken'.); nbf_300s_future (default): REJECTED (IDX10225: Lifetime validation failed. The token is missing an Expiration Time. Tokentype: 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken'.); exp_60s_past (default): REJECTED (IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '5/31/2026 5:09:07 AM', Current time (UTC): '5/31/2026 1:27:12 PM'.); exp_300s_past (default): REJECTED (IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '5/31/2026 5:05:07 AM', Current time (UTC): '5/31/2026 1:27:12 PM'.); nbf_60s_future (strict (ClockSkew=0)): REJECTED (IDX10225: Lifetime validation failed. The token is missing an Expiration Time. Tokentype: 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken'.); nbf_300s_future (strict (ClockSkew=0)): REJECTED (IDX10225: Lifetime validation failed. The token is missing an Expiration Time. Tokentype: 'Microsoft.IdentityModel.JsonWebTokens.JsonWebToken'.); exp_60s_past (strict (ClockSkew=0)): REJECTED (IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '5/31/2026 5:09:07 AM', Current time (UTC): '5/31/2026 1:27:12 PM'.); exp_300s_past (strict (ClockSkew=0)): REJECTED (IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '5/31/2026 5:05:07 AM', Current time (UTC): '5/31/2026 1:27:12 PM'.)",
+        "reproducer": "harnesses/dotnet-system-identitymodel/tests/09_ClockSkew.cs"
+      }
+    }
+  }
+}

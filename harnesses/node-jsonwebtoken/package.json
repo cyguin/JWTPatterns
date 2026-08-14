@@ -1,0 +1,10 @@
+{
+  "name": "jwt-patterns-node-jsonwebtoken",
+  "private": true,
+  "dependencies": {
+    "jsonwebtoken": "^9"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

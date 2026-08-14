@@ -1,0 +1,5 @@
+{
+  "description": "KID SQL injection: kid header contains SQL injection payload",
+  "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IicgT1IgJzEnPScxIn0.eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxNzgwMjA0MjA3fQ.DhGPIy7o6UHic8Q4evVoVX_LhOI72GNzp9WSDvkMLoE4a6K8qQNBn0UCflLTdUBfx8zKYLKYQhRcUevB2FTiHx3oRlaHdDMD4BHOsP5WD-pnTNnRWR6_ywmxayGglEgW5n3X6zMoLyDeRp52xBZX-ubC4z4g3PUPgLSULJfrit2xFZiQoatoLc2Y3LHLLiH2FJOyYqMcPJwEvJmImFZmAiEyjzHT_SwyYboflk2g0c46JCVMf8S08jI186-IPXSEhWVDTbV9M_3zrp7-SjltKmUsd2BhYZ0XGvXLL2myewJGWmCke1bqjxCDpGVj2lFbTRfE1yjK7qGAFciJ5Lbxpw",
+  "kid": "' OR '1'='1"
+}

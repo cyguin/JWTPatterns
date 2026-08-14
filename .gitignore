@@ -1,0 +1,17 @@
+node_modules/
+results/tmp/
+*.log
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# .NET
+harnesses/dotnet-system-identitymodel/bin/
+harnesses/dotnet-system-identitymodel/obj/
+
+# Unpublished draft essays (not part of the published repo)
+SILENT_CONTRACTS.md
+SILENT_CONTRACTS_2.md
