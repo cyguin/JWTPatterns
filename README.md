@@ -8,8 +8,6 @@ Nine attack variants. 72 test results. Six of eight libraries ship parsers that 
 
 The companion article, [Six of Eight JWT Libraries Ship Non-Compliant Parsers](https://cyguin.com/writing/jwt-patterns), is the writeup. This repo is the artifact. Every claim in the article traces to a committed test file and a row in `results/matrix.json`.
 
-<!-- TODO: cyguin.com/writing/jwt-patterns is not live yet; the link above will 404 until the article is published. Swap in the live URL when it goes up. -->
-
 ## What is in here
 
 The corpus is static and committed: one JSON file per attack variant in `fixtures/corpus/`, built by `fixtures/generate.js` from the committed test-only keypairs in `fixtures/keys/` (RSA-2048 and EC P-256). Every library sees the same tokens, so the comparison is clean.
