@@ -33,12 +33,14 @@ echo "--- harness: python-pyjwt ---"
 cd "$ROOT/harnesses/python-pyjwt"
 pip3 install -r requirements.txt -q 2>/dev/null
 python3 -m pytest tests/ -v 2>&1 || true
+pip3 freeze > "$ROOT/results/python-pyjwt-pip-freeze.txt"
 
 echo ""
 echo "--- harness: python-jose ---"
 cd "$ROOT/harnesses/python-jose"
 pip3 install -r requirements.txt -q 2>/dev/null
 python3 -m pytest tests/ -v 2>&1 || true
+pip3 freeze > "$ROOT/results/python-jose-pip-freeze.txt"
 
 # --- Go harnesses ---
 echo ""

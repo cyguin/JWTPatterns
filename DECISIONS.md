@@ -82,3 +82,99 @@ Joe selected Option 1: pin both `requirements.txt` files to exact versions match
 - `results/matrix.json` `library_versions.pyjwt` and `library_versions["python-jose"]` unchanged (`2.13.0` and `3.5.0`)
 - `aggregate.js` no longer imports or calls `execSync`; no subprocess fork for Python version resolution
 - Negative test: `aggregate.js` succeeds with `pip3` absent from PATH
+
+---
+
+## 2026-08-14 — pin-pyjwt-cryptography-dep slice: STOP condition hit
+
+**Slice:** `pin-pyjwt-cryptography-dep`
+
+**Status:** STOPPED — requires Joe's review before proceeding.
+
+---
+
+### Finding
+
+`harnesses/python-pyjwt/requirements.txt` has an unpinned range on `cryptography`, the backend PyJWT delegates actual signature verification to:
+
+```
+cryptography>=3.0
+```
+
+This was `>=3.0` from the initial commit (`3d3a59d`) and was not touched by the `pin-python-lib-versions` slice (out of scope at the time).
+
+### Why this matters
+
+`cryptography` is not one of the 8 libraries under test and has no entry in `matrix.json`, but it implements the RS256/EC signature operations PyJWT calls into for several test variants (notably `01_alg_confusion`, `04_jwk_injection`, `06_empty_signature`). A version change in `cryptography` that alters signature-handling behavior would silently change SAFE/VULNERABLE outcomes with no indication in the recorded findings.
+
+### No historical version is findable
+
+Exhaustive search across all available sources:
+
+| Source | Result |
+|---|---|
+| `git log -- harnesses/python-pyjwt/requirements.txt` | Range `>=3.0` from initial commit; never pinned |
+| `results/tmp/python-pyjwt/*.json` (9 files) | No version metadata — only `result`, `note`, `reproducer` fields |
+| `DECISIONS.md`, `README.md`, `SILENT_CONTRACTS*.md` | No `cryptography` version mentioned |
+| Lock files / pip freeze snapshots | None exist anywhere in the repo |
+| CI artifacts | No CI configured; no artifact store |
+| Git stash | Empty |
+
+Only 5 commits in repo history; none reference a `cryptography` version. Currently installed on this machine is `48.0.0`, but there is no ground truth that this matches the version installed when the original findings were generated.
+
+### Decision needed from Joe
+
+The slice task requires an exact historical version. Because none is findable, the following options are available:
+
+1. **Accept "pin to current" (`cryptography==44.0.0` or whichever resolves today)** — with the explicit acknowledgment that this may not match the original test run environment. The installed version (`48.0.0`) is a realistic upper bound; the actual version used is unknown. Re-run of the full harness should be considered to re-validate findings against the pinned version.
+
+2. **Accept the range as-is for `cryptography`** — on the grounds that `cryptography` is an implementation dependency (not under test), its API for the operations PyJWT uses has been stable across major versions, and the risk of a silent confound is low in practice. Document this explicitly in README.md.
+
+3. **Pin to current and immediately re-run the full harness** — `runner/run-all.sh` on this machine establishes a new ground truth: findings + known `cryptography` version, committed together. This is the most defensible option but requires running the full suite.
+
+4. **Add a `pip freeze` step to `runner/run-all.sh`** — capture the full installed environment at harness-run time into a committed `results/python-pyjwt-freeze.txt` artifact, then parse that in future slices. Fixes the provenance gap for all future runs without needing a historical pin.
+
+### What was NOT changed
+
+- `harnesses/python-pyjwt/requirements.txt` — unchanged
+- All other files — unchanged
+
+No files other than this one were modified by this stop.
+
+---
+
+## 2026-08-14 — pin-pyjwt-cryptography-dep slice: Resolution (Option 3 + 4)
+
+**Slice:** `pin-pyjwt-cryptography-dep`
+
+**Status:** COMPLETED.
+
+### Decision
+
+Joe selected Option 3 + Option 4 combined:
+
+1. Pin `cryptography` to the currently installed version (`48.0.0`) and re-run the full harness to establish new ground truth, committing findings and pin together. Matches the revalidation pattern used in PSCMSPatterns (findings revalidated against .NET 8.0.10).
+2. Capture the full installed Python environment (`pip freeze`) at harness-run time going forward, so this provenance gap can't recur on future research series reusing this pipeline (Bouncy Castle/OpenSSL planned).
+
+### Changes made
+
+| File | Change |
+|---|---|
+| `harnesses/python-pyjwt/requirements.txt` | `cryptography>=3.0` → `cryptography==48.0.0` |
+| `runner/run-all.sh` | Added `pip3 freeze > results/python-pyjwt-pip-freeze.txt` after the pyjwt pytest run, and `pip3 freeze > results/python-jose-pip-freeze.txt` after the python-jose pytest run |
+| `results/python-pyjwt-pip-freeze.txt` | New committed artifact — full installed env at harness-run time (contains `cryptography==48.0.0`, `PyJWT==2.13.0`, `pytest==8.4.2`) |
+| `results/python-jose-pip-freeze.txt` | New committed artifact — full installed env at harness-run time |
+
+Note: pip-freeze files live in `results/` (not `results/tmp/`, which is gitignored) so they are actually committable — confirmed with Joe during the slice.
+
+### Revalidation result
+
+Pinned `cryptography==48.0.0`, reinstalled in a clean venv, ran the full `python-pyjwt` harness (all 9 variants). All 9 variants passed and produced **byte-identical result JSON** versus the pre-pin baseline. The committed `results/matrix.json` `pyjwt` entries are unchanged (all SAFE). No STOP condition triggered — pinning `cryptography` to `48.0.0` does not change any finding.
+
+Full `runner/run-all.sh` executed clean: Node (3 harnesses), Python (both), Go (both) all pass. The `.NET` harness produced ERROR entries on this machine only because the `dotnet` CLI is not installed here — an environment limitation, not a result change; committed `matrix.json` retains the original .NET findings.
+
+### Future provenance
+
+`pip freeze` capture is now part of `run-all.sh` for both Python harnesses. Future runs will record the exact installed environment alongside findings. `runner/aggregate.js` does not consume the freeze files yet — that remains a separate future slice per the task's Non-Scope.
+
+Note (2026-08-14): `run-all.sh` has no venv isolation, so each freeze file captures the entire shared Python environment at harness-run time, not just that harness's declared deps — both files are therefore byte-identical. This is expected and not a bug. Per-harness dep isolation is future scope if the Bouncy Castle/OpenSSL series needs it; not added in this slice.
