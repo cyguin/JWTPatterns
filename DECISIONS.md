@@ -176,3 +176,5 @@ Full `runner/run-all.sh` executed clean: Node (3 harnesses), Python (both), Go (
 ### Future provenance
 
 `pip freeze` capture is now part of `run-all.sh` for both Python harnesses. Future runs will record the exact installed environment alongside findings. `runner/aggregate.js` does not consume the freeze files yet — that remains a separate future slice per the task's Non-Scope.
+
+Note (2026-08-14): `run-all.sh` has no venv isolation, so each freeze file captures the entire shared Python environment at harness-run time, not just that harness's declared deps — both files are therefore byte-identical. This is expected and not a bug. Per-harness dep isolation is future scope if the Bouncy Castle/OpenSSL series needs it; not added in this slice.
