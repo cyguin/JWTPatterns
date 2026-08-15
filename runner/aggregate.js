@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(ROOT, 'results', 'tmp');
@@ -35,10 +34,19 @@ function readNodeVersion(libDir, pkgName) {
   } catch { return 'unknown'; }
 }
 
+// Reads the exact-pinned version from a harness requirements.txt.
+// Matches lines of the form: <PackageName>[extras]==x.y.z
+// The match is case-insensitive on the package name to handle PyJWT vs pyjwt.
 function readPyVersion(hDir, pipName) {
   try {
-    const out = execSync(`pip3 show ${pipName} 2>/dev/null | grep "^Version:"`, { cwd: path.join(ROOT, 'harnesses', hDir), encoding: 'utf8' });
-    return out.replace('Version:', '').trim();
+    const reqPath = path.join(ROOT, 'harnesses', hDir, 'requirements.txt');
+    const lines = fs.readFileSync(reqPath, 'utf8').split('\n');
+    const re = new RegExp(`^${pipName}(?:\\[[^\\]]*\\])?==([^\\s]+)`, 'i');
+    for (const line of lines) {
+      const m = line.trim().match(re);
+      if (m) return m[1];
+    }
+    return 'unknown';
   } catch { return 'unknown'; }
 }
 
